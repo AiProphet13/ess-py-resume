@@ -31,6 +31,7 @@ The file check in section 4:
 | Status | Meaning |
 |--------|---------|
 | `VERIFIED` | the file's bytes are exactly what the session last wrote in full (its sha256 is known from the write itself) |
+| `VERIFIED (only the line endings differ)` | same text, saved with CRLF instead of LF (or the reverse), as some Windows tools do |
 | `DRIFTED` | the file is not what was last written: something changed it later (a script, a tool, a person) |
 | `CHANGED SINCE` / `SAME SINCE` | for files only edited in place (no full content to hash): changed or not after the session's last activity |
 | `MISSING` | the session wrote it, it is not on disk now |
@@ -66,9 +67,9 @@ Run the second line from the repository folder: the example's file paths are rel
 byte the same as `examples/expected_packet.md` (a session cut off in the middle of a file write, with one VERIFIED, one DRIFTED,
 one MISSING and one DANGLING WRITE file, a correction in capitals, and a background job that never finished).
 
-`--self-test` builds 12 planted cases in a temporary folder (cut-off write, notices that must not become asks, all four disk states,
-safety stop, a pending question that is not a stop, the budget on a 400-ask session, the Markdown and OpenAI adapters, same input
--> same packet) and exits 0 only if all pass.
+`--self-test` builds 13 planted cases in a temporary folder (cut-off write, notices that must not become asks, all four disk states,
+a CRLF-saved file that must not count as drifted, safety stop, a pending question that is not a stop, the budget on a 400-ask
+session, the Markdown and OpenAI adapters, same input -> same packet), removes the folder, and exits 0 only if all pass.
 
 ## What this does NOT show or promise
 
@@ -82,3 +83,8 @@ safety stop, a pending question that is not a stop, the budget on a 400-ask sess
 
 Built by AiProphet13 as part of ESS (a local search shelf for AI agents working on one PC), where a start-up hook uses it to hand a
 new session the packets of sessions that were cut off. MIT license.
+
+## Changes
+
+- 1.0.1 - a file saved with CRLF line endings no longer shows as DRIFTED; `--self-test` removes its temporary folder.
+- 1.0.0 - first release.

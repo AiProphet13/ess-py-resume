@@ -1,6 +1,6 @@
 # PICK-UP PACKET - "Okapi builder"
 
-Built 2026-12-26T12:00:00 by cold_resume 1.0.0 from the transcript on disk (planted_crash.jsonl, adapter claude), not written by the model that stopped. Transcript times as the transcript holds them (usually UTC).
+Built 2026-12-26T12:00:00 by cold_resume 1.0.1 from the transcript on disk (planted_crash.jsonl, adapter claude), not written by the model that stopped. Transcript times as the transcript holds them (usually UTC).
 
 ## 1. How it ended
 - CUT OFF IN THE MIDDLE OF WORK at 2026-12-26T10:04:30: the turn was not finished.

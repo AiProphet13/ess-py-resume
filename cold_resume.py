@@ -25,7 +25,7 @@ import sys
 import time
 from pathlib import Path
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 WAITING_TOOLS = ("AskUserQuestion", "ExitPlanMode", "mcp__ccd_session__start_session")
 WRITE_TOOLS = {"Write": "full", "NotebookEdit": "edit", "Edit": "edit", "MultiEdit": "edit"}
 NOTICE_RE = re.compile(r"\s*(<task-notification>|\[SYSTEM NOTIFICATION|The user hasn't heard from you|Tool loaded\.?$)")
@@ -230,9 +230,11 @@ def fold(events):
                 w["last"] = e["ts"]
                 w["call"] = e["id"]
                 if WRITE_TOOLS[name] == "full" and isinstance(inp.get("content"), str):
-                    w["mode"], w["sha"] = "full", hashlib.sha256(inp["content"].encode("utf-8")).hexdigest()
+                    raw = inp["content"].encode("utf-8")
+                    w["mode"], w["sha"] = "full", hashlib.sha256(raw).hexdigest()
+                    w["sha_lf"] = hashlib.sha256(raw.replace(b"\r\n", b"\n")).hexdigest()
                 else:
-                    w["mode"], w["sha"] = "edit", None
+                    w["mode"], w["sha"], w["sha_lf"] = "edit", None, None
             elif name.endswith("update_plan") and inp.get("items"):
                 st["plan"] = (e["ts"], [dict(x) for x in inp["items"]])
             elif name.endswith("update_plan") and st["plan"]:
@@ -275,7 +277,12 @@ def check_file(path, w, last_ts_epoch):
         return "UNREADABLE", ""
     now = hashlib.sha256(data).hexdigest()
     if w["mode"] == "full" and w["sha"]:
-        return ("VERIFIED" if now == w["sha"] else "DRIFTED (not what was last written: changed later by a script, a tool or a person)"), now[:12]
+        if now == w["sha"]:
+            return "VERIFIED", now[:12]
+        # a tool on Windows may write the same text with CRLF line endings: same content, not a drift
+        if w.get("sha_lf") and hashlib.sha256(data.replace(b"\r\n", b"\n")).hexdigest() == w["sha_lf"]:
+            return "VERIFIED (only the line endings differ)", now[:12]
+        return "DRIFTED (not what was last written: changed later by a script, a tool or a person)", now[:12]
     changed = last_ts_epoch is not None and p.stat().st_mtime > last_ts_epoch + 60
     return ("CHANGED SINCE" if changed else "SAME SINCE"), now[:12]
 
@@ -435,8 +442,16 @@ GOLDEN_SECTIONS = ["## 1. How it ended", "- CUT OFF IN THE MIDDLE OF WORK at 202
 
 
 def self_test():
+    import shutil
     import tempfile
     tmp = Path(tempfile.mkdtemp(prefix="cold-resume-test-"))
+    try:
+        return _self_test(tmp)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def _self_test(tmp):
     lines, half, good, drift = _planted(tmp)
     t = tmp / "s.jsonl"
     t.write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -474,6 +489,13 @@ def self_test():
     oa.write_text(json.dumps({"messages": [{"role": "user", "content": "make the zebra list"}, {"role": "assistant", "content": "", "finish_reason": "content_filter"}]}), encoding="utf-8")
     po = build_packet(oa)
     ok("OpenAI-style adapter: safety stop from content_filter", "STOPPED ON A SAFETY FLAG" in po and "make the zebra list" in po)
+    crlf = tmp / "crlf.txt"
+    crlf.write_bytes(b"line one\r\nline two\r\n")
+    ct = tmp / "c.jsonl"
+    ct.write_bytes((json.dumps({"type": "assistant", "timestamp": "2026-12-26T10:00:00Z", "message": {"stop_reason": "tool_use", "content": [{"type": "tool_use", "id": "c1", "name": "Write", "input": {"file_path": str(crlf), "content": "line one\nline two\n"}}]}}) + "\n"
+                    + json.dumps({"type": "user", "timestamp": "2026-12-26T10:00:01Z", "message": {"content": [{"type": "tool_result", "tool_use_id": "c1", "content": "ok"}]}}) + "\n").encode("utf-8"))
+    pc = build_packet(ct)
+    ok("a file saved with CRLF line endings is VERIFIED, not DRIFTED", "VERIFIED (only the line endings differ)" in pc and "DRIFTED" not in pc.split("## 4.")[1].split("## 5.")[0])
     n = sum(res)
     print("\n%d of %d passed" % (n, len(res)))
     return 0 if n == len(res) else 1
