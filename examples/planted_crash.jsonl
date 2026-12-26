@@ -1,0 +1,19 @@
+{"type": "custom-title", "customTitle": "Okapi builder", "sessionId": "s"}
+{"type": "user", "timestamp": "2026-12-26T10:00:00Z", "message": {"content": "Build the okapi page please"}}
+{"type": "assistant", "timestamp": "2026-12-26T10:00:05Z", "message": {"stop_reason": "tool_use", "content": [{"type": "tool_use", "id": "p1", "name": "update_plan", "input": {"items": [{"content": "Read notes", "status": "in_progress"}, {"content": "Write page", "status": "pending"}]}}]}}
+{"type": "assistant", "timestamp": "2026-12-26T10:01:00Z", "message": {"stop_reason": "tool_use", "content": [{"type": "tool_use", "id": "p2", "name": "update_plan", "input": {"advance": true}}]}}
+{"type": "assistant", "timestamp": "2026-12-26T10:01:01Z", "message": {"stop_reason": "tool_use", "content": [{"type": "tool_use", "id": "b1", "name": "Bash", "input": {"command": "run1", "description": "Long run", "run_in_background": true}}]}}
+{"type": "user", "timestamp": "2026-12-26T10:01:02Z", "message": {"content": [{"type": "tool_result", "tool_use_id": "b1", "content": "Command running in background with ID: bgA1"}]}}
+{"type": "assistant", "timestamp": "2026-12-26T10:01:03Z", "message": {"stop_reason": "tool_use", "content": [{"type": "tool_use", "id": "b2", "name": "Bash", "input": {"command": "run2", "description": "Second run", "run_in_background": true}}]}}
+{"type": "user", "timestamp": "2026-12-26T10:01:04Z", "message": {"content": [{"type": "tool_result", "tool_use_id": "b2", "content": "Command running in background with ID: bgB2"}]}}
+{"type": "queue-operation", "operation": "enqueue", "timestamp": "2026-12-26T10:02:00Z", "content": "<task-notification> <task-id>bgA1</task-id> <status>completed</status> </task-notification>"}
+{"type": "assistant", "timestamp": "2026-12-26T10:02:10Z", "message": {"stop_reason": "tool_use", "content": [{"type": "tool_use", "id": "w1", "name": "Write", "input": {"file_path": "examples/demo/good.txt", "content": "exact content"}}]}}
+{"type": "user", "timestamp": "2026-12-26T10:02:11Z", "message": {"content": [{"type": "tool_result", "tool_use_id": "w1", "content": "ok"}]}}
+{"type": "assistant", "timestamp": "2026-12-26T10:02:12Z", "message": {"stop_reason": "tool_use", "content": [{"type": "tool_use", "id": "w2", "name": "Write", "input": {"file_path": "examples/demo/drift.txt", "content": "what was written"}}]}}
+{"type": "user", "timestamp": "2026-12-26T10:02:13Z", "message": {"content": [{"type": "tool_result", "tool_use_id": "w2", "content": "ok"}]}}
+{"type": "assistant", "timestamp": "2026-12-26T10:02:14Z", "message": {"stop_reason": "tool_use", "content": [{"type": "tool_use", "id": "w3", "name": "Write", "input": {"file_path": "examples/demo/gone.txt", "content": "x"}}]}}
+{"type": "user", "timestamp": "2026-12-26T10:02:15Z", "message": {"content": [{"type": "tool_result", "tool_use_id": "w3", "content": "ok"}]}}
+{"type": "user", "timestamp": "2026-12-26T10:03:00Z", "message": {"content": "I SAID DO NOT TOUCH THE LIVE APP!!"}}
+{"type": "assistant", "timestamp": "2026-12-26T10:03:10Z", "message": {"stop_reason": "end_turn", "content": [{"type": "text", "text": "Understood, only the lab copy."}]}}
+{"type": "user", "timestamp": "2026-12-26T10:04:00Z", "message": {"content": "now add the okapi map too"}}
+{"type": "assistant", "timestamp": "2026-12-26T10:04:30Z", "message": {"stop_reason": "tool_use", "content": [{"type": "tool_use", "id": "w4", "name": "Write", "input": {"file_path": "examples/demo/half.txt", "content": "the whole map"}}]}}
